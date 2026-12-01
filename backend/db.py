@@ -23,11 +23,16 @@ PRODUCT_META = {
 }
 
 
-def connect() -> sqlite3.Connection:
+def connect(immediate: bool = False) -> sqlite3.Connection:
     DATA.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False, timeout=30)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys=ON")
+    if immediate:
+        # BUGFIX-12：写路径开启即时事务，BEGIN IMMEDIATE 立即拿库级写锁，
+        # 使「发运后湿修锁」跨连接互斥可感知，双抢败者零正式。
+        conn.isolation_level = None
+        conn.execute("BEGIN IMMEDIATE")
     return conn
 
 

@@ -16,6 +16,22 @@ window.OADashboard = {
     <div class="grid-cards" v-if="d">
       <div class="stat" v-for="(v,k) in statMap" :key="k"><div class="k">{{ k }}</div><div class="v">{{ v }}</div></div>
     </div>
+    <div class="panel" v-if="d && d.moisture_ship_drift > 0">
+      <h3 class="drift-alert">发运后扣湿账实漂移（{{ d.moisture_ship_drift }} 笔）· 非全绿</h3>
+      <table class="data-table">
+        <thead><tr><th>lot_id</th><th>扣湿单</th><th>现系数</th><th>交割入账系数</th><th>settle_id</th></tr></thead>
+        <tbody>
+          <tr v-for="r in d.moisture_ship_drift_rows" :key="r.moisture_cut_id" class="row-bad">
+            <td>{{ r.lot_id }}</td><td>{{ r.code }}</td>
+            <td>{{ r.current_cut_pct }}</td><td>{{ r.settled_cut_pct }}</td><td>{{ r.settle_id }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="panel ok" v-else-if="d">
+      <h3>发运后扣湿只读闸</h3>
+      <p>只读扣湿单 {{ d.moisture_readonly_after_ship }} 笔 · 账实漂移 {{ d.moisture_ship_drift }} 笔（零漂移方可全绿）。</p>
+    </div>
     <div class="panel" v-if="d">
       <h3>业务骨架</h3>
       <p>{{ d.skeleton }}</p>
@@ -42,6 +58,8 @@ window.OADashboard = {
         "扣湿锁定": d.moisture_locked,
         "交割回写": d.settle_posted,
         "发运放行": d.ship_released,
+        "发运后只读扣湿": d.moisture_readonly_after_ship,
+        "账实漂移": d.moisture_ship_drift,
         "在检批次": d.assay_running,
         "开放退样": d.open_rejects,
         "化验台": d.lab_benches,

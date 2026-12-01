@@ -51,6 +51,8 @@ def post_settle_tonnes(body: SettleBody, user=Depends(require_roles("assayer", "
             raise HTTPException(409, "交割单号重复")
         dry = lot["gross_tonnes"] * (1 - mc["cut_pct"] / 100.0)
         payable_cu = dry * (cert["cu_grade"] / 100.0)
+        # BUGFIX-12：dry_tonnes 在此按当时锁定的 cut_pct 一次性冻结入账，是总览
+        # 账实漂移对账的入账锚；发运后 moisture_cuts.cut_pct 被拒写，账实不得脱钩。
         cur = conn.execute(
             "INSERT INTO settle_tonnes(code,lot_id,grade_cert_id,moisture_cut_id,dry_tonnes,payable_cu_t,"
             "status,posted_at,posted_by,note) VALUES(?,?,?,?,?,?,?,?,?,?)",

@@ -19,6 +19,14 @@ class LockBody(BaseModel):
     reason: str = ""
 
 
+# BUGFIX-12 发运后湿修锁：扣湿写路径统一资源键，双抢败者零正式、争用可回看。
+MOISTURE_EDIT_LOCK_PREFIX = "moisture_cut:"
+
+
+def moisture_edit_lock_key(cut_id: int) -> str:
+    return f"{MOISTURE_EDIT_LOCK_PREFIX}{cut_id}"
+
+
 def _holder(conn, resource_key: str) -> str | None:
     row = conn.execute(
         """
@@ -61,6 +69,26 @@ def release(conn, resource_key: str, holder: str | None = None) -> None:
         "VALUES(?,?,?,?,?,?)",
         (code, resource_key, holder or cur, "release", "", time.time()),
     )
+
+
+def guard_moisture_edit(
+    conn,
+    cut_id: int,
+    holder: str,
+    *,
+    audit_blocked: bool = True,
+) -> bool:
+    """发运后湿修锁：同窗占台，争用败者零正式且留可回看账。
+
+    成功持锁返回 True；被他人占锁时返回 False，并写 moisture.edit.blocked
+    审计（与业务写同一连接，业务回滚则审计同滚，不产生悬空账）。
+    """
+    key = moisture_edit_lock_key(cut_id)
+    if try_acquire(conn, key, holder, "发运后湿修锁"):
+        return True
+    if audit_blocked:
+        audit(conn, holder, "moisture.edit.blocked", key, "发运后湿修锁争用败者零正式")
+    return False
 
 
 @router.get("")

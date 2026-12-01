@@ -19,10 +19,16 @@ window.OALots = {
     },
     rowClass(row) {
       const s = row.status;
-      if (s === "sealed" || s === "locked" || s === "posted" || s === "released") return "row-ok";
-      if (s === "draft" || s === "open" || s === "running") return "row-warn";
+      if (s === "released") return "row-locked";
+      if (s === "sealed" || s === "locked" || s === "posted") return "row-ok";
+      if (s === "draft" || s === "open" || s === "running" || s === "assaying" || s === "settling") return "row-warn";
       if (s === "rejected" || s === "voided") return "row-bad";
       return "";
+    },
+    statusTag(row) {
+      // BUGFIX-12：已发运矿批扣湿转入只读，页面显式提示禁船后改湿
+      if (row.status === "released") return "已发运·扣湿只读";
+      return row.status;
     }
   },
   template: `
@@ -38,7 +44,7 @@ window.OALots = {
         <thead><tr><th>code</th><th>mine_name</th><th>ore_kind</th><th>gross_tonnes</th><th>status</th></tr></thead>
         <tbody>
           <tr v-for="row in filtered" :key="row.id" :class="rowClass(row)">
-            <td>{{ row.code }}</td><td>{{ row.mine_name }}</td><td>{{ row.ore_kind }}</td><td>{{ row.gross_tonnes }}</td><td>{{ row.status }}</td>
+            <td>{{ row.code }}</td><td>{{ row.mine_name }}</td><td>{{ row.ore_kind }}</td><td>{{ row.gross_tonnes }}</td><td>{{ statusTag(row) }}</td>
           </tr>
         </tbody>
       </table>
@@ -48,7 +54,7 @@ window.OALots = {
     <section class="panel help">
       <h3>业务提示</h3>
       <p>矿批取样后须先封样冻结，才能出具正式品位证并回写交割吨位。</p>
-      <p>扣湿锁定后方可交割；交割回写后方可发运放行。</p>
+      <p>扣湿锁定后方可交割；交割回写后方可发运放行；发运后矿批扣湿只读，禁船后改湿。</p>
     </section>
   </div>`
 };

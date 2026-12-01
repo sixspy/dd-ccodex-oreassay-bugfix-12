@@ -204,6 +204,18 @@ body {
 .data-table tr.row-ok td { background: rgba(77, 154, 106, 0.06); }
 .data-table tr.row-warn td { background: rgba(201, 138, 61, 0.06); }
 .data-table tr.row-bad td { background: rgba(196, 95, 82, 0.07); }
+/* BUGFIX-12 发运后扣湿只读：锁态行、影子草案行、漂移告警与小按钮/标签 */
+.data-table tr.row-locked td { background: rgba(96, 122, 168, 0.10); }
+.data-table tr.row-shadow td { background: rgba(150, 110, 190, 0.08); }
+.tag { display: inline-block; padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.72rem; white-space: nowrap; }
+.tag-lock { background: rgba(96, 122, 168, 0.22); color: #b9c8e6; border: 1px solid rgba(120,150,200,0.4); }
+.tag-open { background: rgba(77, 154, 106, 0.16); color: #9ed4b0; }
+.btn.small { width: auto; padding: 0.22rem 0.6rem; font-size: 0.76rem; margin: 0.1rem 0.15rem 0.1rem 0; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.inline-form { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+.inline-form input { width: auto; min-width: 6rem; }
+.drift-alert { color: #e8a099; }
+.panel.ok { border-color: rgba(77, 154, 106, 0.4); }
 .data-table tbody tr:hover td { background: rgba(200, 113, 55, 0.08); }
 .foot { font-size: 0.78rem; color: var(--slate-dim); margin: 0.35rem 0; }
 .hint { font-size: 0.84rem; color: var(--slate-dim); }

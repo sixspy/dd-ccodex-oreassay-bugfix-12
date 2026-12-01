@@ -19,10 +19,15 @@ window.OAShip = {
     },
     rowClass(row) {
       const s = row.status;
-      if (s === "sealed" || s === "locked" || s === "posted" || s === "released") return "row-ok";
+      if (s === "released") return "row-locked";
+      if (s === "sealed" || s === "locked" || s === "posted") return "row-ok";
       if (s === "draft" || s === "open" || s === "running") return "row-warn";
       if (s === "rejected" || s === "voided") return "row-bad";
       return "";
+    },
+    gateNote(row) {
+      // BUGFIX-12：放行即落扣湿只读闸
+      return row.status === "released" ? "扣湿只读闸已生效" : "";
     }
   },
   template: `
@@ -35,10 +40,10 @@ window.OAShip = {
     <p class="hint" v-if="loading">加载中…</p>
     <div class="table-wrap" v-else>
       <table class="data-table">
-        <thead><tr><th>code</th><th>lot_code</th><th>berth</th><th>status</th><th>released_at</th></tr></thead>
+        <thead><tr><th>code</th><th>lot_code</th><th>berth</th><th>status</th><th>released_at</th><th>只读闸</th></tr></thead>
         <tbody>
           <tr v-for="row in filtered" :key="row.id" :class="rowClass(row)">
-            <td>{{ row.code }}</td><td>{{ row.lot_code }}</td><td>{{ row.berth }}</td><td>{{ row.status }}</td><td>{{ row.released_at }}</td>
+            <td>{{ row.code }}</td><td>{{ row.lot_code }}</td><td>{{ row.berth }}</td><td>{{ row.status }}</td><td>{{ row.released_at }}</td><td>{{ gateNote(row) }}</td>
           </tr>
         </tbody>
       </table>
@@ -47,8 +52,8 @@ window.OAShip = {
     </div>
     <section class="panel help">
       <h3>业务提示</h3>
-      <p>矿批取样后须先封样冻结，才能出具正式品位证并回写交割吨位。</p>
-      <p>扣湿锁定后方可交割；交割回写后方可发运放行。</p>
+      <p>交割回写后方可发运放行。</p>
+      <p>放行即落扣湿只读闸：此后该矿批扣湿正式系数只读，禁船后改湿滑杆；改口只录影子草案，正式零改。</p>
     </section>
   </div>`
 };

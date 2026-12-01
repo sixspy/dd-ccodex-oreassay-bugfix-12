@@ -45,6 +45,10 @@ window.OAApi = (function () {
     moisture: (q) => req("/api/moisture" + (q ? "?" + new URLSearchParams(q) : "")),
     createMoisture: (body) => req("/api/moisture", { method: "POST", body: JSON.stringify(body) }),
     lockMoisture: (id) => req(`/api/moisture/${id}/lock`, { method: "POST" }),
+    // BUGFIX-12：船后改湿走 PATCH 会被只读闸拒绝；改口意图走 shadow 影子草案
+    editMoisture: (id, body) => req(`/api/moisture/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+    shadowMoisture: (id, body) => req(`/api/moisture/${id}/shadow`, { method: "POST", body: JSON.stringify(body) }),
+    releaseMoistureLock: (id) => req(`/api/moisture/${id}/lock/release`, { method: "POST" }),
     settle: () => req("/api/settle"),
     postSettle: (body) => req("/api/settle/post", { method: "POST", body: JSON.stringify(body) }),
     rejects: () => req("/api/rejects"),

@@ -61,6 +61,15 @@ def release_ship(body: ShipBody, user=Depends(require_roles("assayer", "admin"))
         conn.execute("UPDATE ore_lots SET status='released' WHERE id=?", (body.lot_id,))
         record_change(conn, "ship_releases", rid, "status", "", "released", user["username"])
         audit(conn, user["username"], "ship.release", body.code, body.berth or "泊位待填")
-        # BUGFIX-12 埋雷：放行后未回写扣湿只读闸
+        # BUGFIX-12 修复：放行即落扣湿只读闸。ship_releases.status='released' 为闸口事实，
+        # moisture_svc 写路径（PATCH/新草稿）同窗核验该事实，发运后整笔拒写回滚；
+        # 总览按 发运→交割→扣湿 跨文件联查账实漂移，无需在此冗余回写系数。
+        audit(
+            conn,
+            user["username"],
+            "moisture.readonly_gate",
+            body.code,
+            f"发运放行，lot {body.lot_id} 扣湿转入只读（发运后湿修锁生效）",
+        )
         conn.commit()
         return row_to_dict(conn.execute("SELECT * FROM ship_releases WHERE id=?", (rid,)).fetchone())

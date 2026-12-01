@@ -1,0 +1,16 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 鏈湴杩愯/鍘嬫祴鐢熸垚鐨?sqlite 搴擄紙宸茶窡韪殑绉嶅瓙搴撻櫎澶栵紝鏂板搴撲竴寰嬪拷鐣ワ級
+data/*.db
+!data/app.db
+!data/test_app.db
+
+# pytest 缂撳瓨
+.pytest_cache/
+**/__pycache__/
+*.pyc
+data/test_*.db
